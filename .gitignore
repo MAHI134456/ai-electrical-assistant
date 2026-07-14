@@ -1,0 +1,10 @@
+# Package & Virtual Env folders
+node_modules/
+.next/
+.venv/
+__pycache__/
+*.pyc
+
+# Local Environment/Secret keys
+.env
+.env.local

@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: "Big Shoulders Display", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  --color-bg: #F4F1EB;
+  --color-bg-accent: rgba(242, 183, 5, 0.08);
+  --color-grid: rgba(0, 0, 0, 0.045);
+  --color-panel: #FFFFFF;
+  --color-panel-light: #F7F5F0;
+  --color-panel-border: #D8D4CC;
+  --color-ink: #1A1C1E;
+  --color-ink-muted: #5C6066;
+  --color-input-bg: rgba(0, 0, 0, 0.04);
+  --color-input-muted-bg: rgba(0, 0, 0, 0.025);
+  --color-badge-bg: rgba(0, 0, 0, 0.06);
+  --color-diagonal-stripe: #E8E4DC;
+  --color-selection-bg: #F2B705;
+  --color-selection-fg: #1C1E1F;
+  --color-rivet-highlight: rgba(255, 255, 255, 0.7);
+  --color-rivet-shadow: rgba(0, 0, 0, 0.08);
+  --color-gauge-tick: #8A8E94;
+}
+
+.dark {
+  --color-bg: #17181A;
+  --color-bg-accent: rgba(242, 183, 5, 0.05);
+  --color-grid: rgba(255, 255, 255, 0.025);
+  --color-panel: #1C1E1F;
+  --color-panel-light: #25282A;
+  --color-panel-border: #33373A;
+  --color-ink: #ECE9E3;
+  --color-ink-muted: #9A9D9F;
+  --color-input-bg: rgba(0, 0, 0, 0.3);
+  --color-input-muted-bg: rgba(0, 0, 0, 0.2);
+  --color-badge-bg: rgba(0, 0, 0, 0.4);
+  --color-diagonal-stripe: #1C1E1F;
+  --color-selection-bg: #F2B705;
+  --color-selection-fg: #1C1E1F;
+  --color-rivet-highlight: rgba(255, 255, 255, 0.04);
+  --color-rivet-shadow: rgba(0, 0, 0, 0.4);
+  --color-gauge-tick: #9A9D9F;
+}
+
+body {
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(circle at 20% 0%, var(--color-bg-accent), transparent 40%),
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: auto, 28px 28px, 28px 28px;
+  color: var(--color-ink);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+::selection {
+  background: var(--color-selection-bg);
+  color: var(--color-selection-fg);
+}
+
+:focus-visible {
+  outline: 2px solid #F2B705;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+.rivet {
+  box-shadow:
+    inset 0 1px 0 var(--color-rivet-highlight),
+    0 1px 0 var(--color-rivet-shadow);
+}
+
+@keyframes needle-sweep {
+  from { transform: rotate(-90deg); }
+}
+
+.needle {
+  animation: needle-sweep 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 100px 100px;
+}
