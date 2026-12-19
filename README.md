@@ -11,6 +11,9 @@ Output: Possible causes → Battery failure / Overload / Charger malfunction
         Confidence: 89%
 ```
 
+**Live demo:** https://ai-electrical-assistant.vercel.app/  
+**GitHub:** https://github.com/MAHI134456/ai-electrical-assistant
+
 ## Stack
 
 - **Frontend:** Next.js 14 (App Router) + Tailwind CSS + TypeScript
@@ -18,11 +21,13 @@ Output: Possible causes → Battery failure / Overload / Charger malfunction
 - **AI:** OpenAI API (vision-capable, so photos work) or a local Ollama model — with an
   offline rule-based knowledge base as a safety-net fallback that works with **zero API keys**
 
+**Tags:** Next.js · TypeScript · FastAPI · OpenAI
+
 ## How the AI layer decides what to use
 
 `backend/app/ai_service.py` checks in this order:
 
-1. `OPENAI_API_KEY` set → calls OpenAI (`gpt-4o-mini` by default, supports the photo upload)
+1. `OPENAI_API_KEY` set → calls OpenAI (`gpt-4o-mini` by default, supports photo upload)
 2. else `OLLAMA_MODEL` set → calls a local Ollama server (text-only)
 3. else, or if the AI call fails/times out → falls back to `backend/app/knowledge_base.py`,
    a small keyword-matched library covering UPS, motors, breakers, transformers, and
@@ -31,7 +36,7 @@ Output: Possible causes → Battery failure / Overload / Charger malfunction
 Every response follows the same schema, and `source` in the response tells you whether it
 came from `"ai"` or `"knowledge_base"`.
 
-## Run it
+## Run it locally
 
 ### 1. Backend
 
@@ -55,6 +60,37 @@ npm run dev
 ```
 
 Visit `http://localhost:3000`.
+
+## Deploy to production
+
+### Backend → Render (free tier)
+
+1. New → Web Service → connect `MAHI134456/ai-electrical-assistant`
+2. **Root Directory:** `backend`
+3. **Build Command:** `pip install -r requirements.txt`
+4. **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+5. **Environment variables** (Render dashboard, never in git):
+   - `OPENAI_API_KEY` = your key
+   - `OPENAI_MODEL` = `gpt-4o-mini` (or omit to use the default)
+   - `FRONTEND_ORIGIN` = `https://ai-electrical-assistant.vercel.app`
+6. Deploy → open `https://<your-service>.onrender.com/docs` to confirm it's live.
+
+> **Free-tier note:** the service sleeps after ~15 min of inactivity. The first request
+> after a quiet period takes 30–60 s to warm up — that is normal and unrelated to AI
+> response time.
+
+### Frontend → Vercel
+
+In **Vercel → Project → Settings → Environment Variables** add:
+
+| Name | Value |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | `https://<your-service>.onrender.com` |
+
+Then trigger a redeploy (env vars only take effect on a new build).
+
+> **Security:** `OPENAI_API_KEY` belongs only in Render's environment. Never add it to
+> Vercel and never use a `NEXT_PUBLIC_` prefix — that would expose it in the browser bundle.
 
 ## Project layout
 
@@ -101,8 +137,8 @@ Returns a `DiagnosisResponse` with `equipment_type`, `summary`, `possible_causes
   `backend/app/knowledge_base.py` — no code changes needed elsewhere.
 - **Persist diagnoses / history:** add a database layer (SQLite is the easiest starting
   point) and a `GET /api/history` route; the frontend already has a place to add a sidebar.
-- **RAG over equipment manuals:** this is where LangChain/LlamaIndex would slot in — embed
-  manufacturer manuals and pass the top chunks into the OpenAI prompt in `ai_service.py`.
+- **RAG over equipment manuals:** embed manufacturer manuals and pass the top chunks into
+  the OpenAI prompt in `ai_service.py` — this is where LangChain/LlamaIndex would slot in.
 
 ## Safety note
 

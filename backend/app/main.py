@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -11,9 +13,14 @@ app = FastAPI(
     version="1.0.0",
 )
 
+_FRONTEND_ORIGIN = os.getenv(
+    "FRONTEND_ORIGIN",
+    "https://ai-electrical-assistant.vercel.app",
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # tighten to your frontend origin in production
+    allow_origins=[_FRONTEND_ORIGIN, "http://localhost:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
